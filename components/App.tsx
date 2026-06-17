@@ -175,39 +175,46 @@ export default function App() {
             <div className={card}><div className="text-xs text-slate-400">Avg fee</div><div className="text-2xl font-extrabold text-emerald-400">$0.01</div></div>
             <div className={card}><div className="text-xs text-slate-400">Settlement</div><div className="text-2xl font-extrabold text-cyan-300">real-time</div></div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_320px] gap-3.5 items-start">
-            <div className={card}><div className="font-bold mb-2">Corridors</div>{CORRIDORS.map(c => <button key={c.n} className={`flex items-center gap-3 w-full text-left rounded-xl px-3.5 py-3 mb-2 border ${f.cor === c.n ? "border-cyan-500" : "border-slate-800"} bg-slate-900/70`} onClick={() => dx({ k: "cor", v: c.n })}><span className="text-xl">{c.c}</span><span className="flex-1 font-semibold">{c.n}</span><span className="text-[11px] text-slate-500">USDC</span></button>)}<div className="text-[11px] text-slate-500 mt-1.5">Cross-chain via CCTP / Bridge Kit · FX via StableFX</div></div>
-            <div className={card}><div className="font-extrabold mb-1.5">New payout · {f.cor}</div>
-              <label className={lbl}>Contractor address</label><input value={f.payTo} onChange={set("payTo")} placeholder="0x…" className={`${inp} font-mono`} />
-              <label className={lbl}>Amount (USDC)</label><input value={f.payAmt} onChange={set("payAmt")} type="number" placeholder="0.00" className={inp} />
-              <button className={`${btn} bg-cyan-500 text-slate-950 w-full py-2.5 mt-3`} disabled={!isConnected || sbusy || !isAddress(f.payTo) || !(Number(f.payAmt) > 0)} onClick={() => send.sendTransaction({ to: f.payTo as `0x${string}`, value: parseEther(f.payAmt || "0") })}>{sbusy ? "Settling…" : "Pay · settle USDC"}</button>
-              {srcpt.isSuccess && <div className="text-xs text-emerald-400 text-center mt-2">✓ Paid on Arc</div>}
+          <div className="flex flex-wrap gap-2 mb-4">{CORRIDORS.map(c => <button key={c.n} className={`flex items-center gap-2 rounded-full px-4 py-2 border text-sm font-semibold ${f.cor === c.n ? "border-cyan-500 text-cyan-300 bg-cyan-500/10" : "border-slate-800 text-slate-300 bg-slate-900/70"}`} onClick={() => dx({ k: "cor", v: c.n })}><span>{c.c}</span>{c.n}</button>)}</div>
+          <div className={`${card} max-w-2xl`}><div className="font-extrabold mb-2">New payout · {f.cor}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3">
+              <div><label className={lbl}>Contractor address</label><input value={f.payTo} onChange={set("payTo")} placeholder="0x…" className={`${inp} font-mono`} /></div>
+              <div><label className={lbl}>Amount (USDC)</label><input value={f.payAmt} onChange={set("payAmt")} type="number" placeholder="0.00" className={inp} /></div>
             </div>
+            <button className={`${btn} bg-cyan-500 text-slate-950 w-full py-2.5 mt-3`} disabled={!isConnected || sbusy || !isAddress(f.payTo) || !(Number(f.payAmt) > 0)} onClick={() => send.sendTransaction({ to: f.payTo as `0x${string}`, value: parseEther(f.payAmt || "0") })}>{sbusy ? "Settling…" : "Pay · settle USDC"}</button>
+            <div className="text-[11px] text-slate-500 mt-2">Cross-chain via CCTP / Bridge Kit · FX via StableFX</div>
+            {srcpt.isSuccess && <div className="text-xs text-emerald-400 text-center mt-2">✓ Paid on Arc</div>}
           </div>
         </>}
 
-        {tab === "invoices" && <div className="grid grid-cols-1 md:grid-cols-[1fr_320px] gap-3.5 items-start">
-          <div><div className="font-bold mb-2">Invoices · {nInv}</div>{nInv > 0 ? Array.from({ length: nInv }, (_, i) => BigInt(nInv - 1 - i)).map(id => <div key={id.toString()} className="mb-2"><InvoiceRow id={id} me={address} busy={busy} run={run} /></div>) : <div className="text-slate-500 py-5">No invoices yet.</div>}</div>
-          <div className={card}><div className="font-extrabold mb-1.5">Raise invoice (escrow)</div>
-            <label className={lbl}>Supplier (payee)</label><input value={f.invPayee} onChange={set("invPayee")} placeholder="0x…" className={`${inp} font-mono`} />
-            <label className={lbl}>Memo</label><input value={f.invMemo} onChange={set("invMemo")} placeholder="PO-104 · 30% milestone" className={inp} />
-            <label className={lbl}>Amount (USDC)</label><input value={f.invAmt} onChange={set("invAmt")} type="number" placeholder="0.00" className={inp} />
+        {tab === "invoices" && <>
+          <div className={`${card} max-w-2xl mb-4`}><div className="font-extrabold mb-1.5">Raise invoice (escrow)</div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input value={f.invPayee} onChange={set("invPayee")} placeholder="Supplier 0x…" className={`${inp} font-mono`} />
+              <input value={f.invMemo} onChange={set("invMemo")} placeholder="PO-104 · 30% milestone" className={inp} />
+              <input value={f.invAmt} onChange={set("invAmt")} type="number" placeholder="Amount USDC" className={inp} />
+            </div>
             <button className={`${btn} bg-cyan-500 text-slate-950 w-full py-2.5 mt-3`} disabled={!isConnected || busy || !isAddress(f.invPayee) || !(Number(f.invAmt) > 0)} onClick={() => run("raiseInvoice", [f.invPayee as `0x${string}`, f.invMemo], parseEther(f.invAmt || "0"))}>{busy ? "…" : "Fund invoice"}</button>
           </div>
-        </div>}
+          <div className="font-bold mb-2">All invoices · {nInv}</div>
+          {nInv > 0 ? Array.from({ length: nInv }, (_, i) => BigInt(nInv - 1 - i)).map(id => <div key={id.toString()} className="mb-2"><InvoiceRow id={id} me={address} busy={busy} run={run} /></div>) : <div className="text-slate-500 py-5">No invoices yet.</div>}
+        </>}
 
-        {tab === "treasury" && <div className="grid grid-cols-1 md:grid-cols-[1fr_320px] gap-3.5 items-start">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{nBill > 0 ? Array.from({ length: nBill }, (_, i) => BigInt(nBill - 1 - i)).map(id => <BillCard key={id.toString()} id={id} busy={busy} sub={(id, q, v) => run("subscribeBill", [id, q], v)} />) : <div className="text-slate-500 py-5">No bills yet.</div>}</div>
-          <div className={card}><div className="font-extrabold mb-1.5">Issue a bill (RWA)</div><div className="text-xs text-slate-400 mb-1.5">Tokenize a treasury bill/receivable into units. Idle proceeds can route to USYC (concept).</div>
-            <label className={lbl}>Bill name</label><input value={f.billName} onChange={set("billName")} placeholder="UAE 90-day T-bill" className={inp} />
-            <label className={lbl}>Price / unit (USDC)</label><input value={f.billPrice} onChange={set("billPrice")} type="number" placeholder="100" className={inp} />
-            <label className={lbl}>Total units</label><input value={f.billSupply} onChange={set("billSupply")} type="number" placeholder="500" className={inp} />
+        {tab === "treasury" && <>
+          <div className={`${card} max-w-2xl mb-4`}><div className="font-extrabold mb-1.5">Issue a bill (RWA)</div><div className="text-xs text-slate-400 mb-2">Tokenize a treasury bill or receivable into units; proceeds can subscribe to USYC for T-bill yield (concept).</div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input value={f.billName} onChange={set("billName")} placeholder="UAE 90-day T-bill" className={inp} />
+              <input value={f.billPrice} onChange={set("billPrice")} type="number" placeholder="Price/unit USDC" className={inp} />
+              <input value={f.billSupply} onChange={set("billSupply")} type="number" placeholder="Total units" className={inp} />
+            </div>
             <button className={`${btn} bg-cyan-500 text-slate-950 w-full py-2.5 mt-3`} disabled={!isConnected || busy || !f.billName || !(Number(f.billPrice) > 0) || !(Number(f.billSupply) > 0)} onClick={() => run("issueBill", [f.billName, parseEther(f.billPrice || "0"), BigInt(f.billSupply || "0")])}>{busy ? "…" : "Issue bill"}</button>
           </div>
-        </div>}
+          <div className="font-bold mb-2">Listed bills · {nBill}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">{nBill > 0 ? Array.from({ length: nBill }, (_, i) => BigInt(nBill - 1 - i)).map(id => <BillCard key={id.toString()} id={id} busy={busy} sub={(id, q, v) => run("subscribeBill", [id, q], v)} />) : <div className="text-slate-500 py-5">No bills yet.</div>}</div>
+        </>}
 
-        {tab === "copilot" && <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
-          <div className={card}><div className="font-extrabold mb-1.5">Fund payroll copilot</div><div className="text-xs text-slate-400 mb-1.5">Budget an agent that runs scheduled payouts within limits — gas-free sub-cent via Nanopayments (x402).</div>
+        {tab === "copilot" && <div className="max-w-md mx-auto space-y-3.5">
+          <div className={card}><div className="font-extrabold mb-1.5">Fund payroll copilot</div><div className="text-xs text-slate-400 mb-1.5">Set a spend cap and let the copilot stream each payroll run as batched, gas-free micro-transfers (Circle Nanopayments / x402).</div>
             <label className={lbl}>Agent / provider</label><input value={f.agProv} onChange={set("agProv")} placeholder="0x…" className={`${inp} font-mono`} />
             {isAddress(f.agProv) && acr.data !== undefined && <div className="text-xs text-slate-400 my-1.5">Budget: <b className="text-cyan-300">${money(acr.data as bigint)}</b></div>}
             <label className={lbl}>Budget (USDC)</label><input value={f.agAmt} onChange={set("agAmt")} type="number" placeholder="0.00" className={inp} />
@@ -248,11 +255,11 @@ export default function App() {
           <button className={`${btn} bg-cyan-500 text-slate-950 w-full py-2.5 mt-2.5`} disabled={!isConnected || busy || !(Number(f.eDep) > 0)} onClick={() => run("earnDeposit", [], (() => { try { return parseEther(f.eDep || "0"); } catch { return 0n; } })())}>{busy ? "…" : `Deposit & earn ${apyPct}%`}</button>
           <label className={lbl}>Withdraw amount (USDC)</label><div className="flex gap-2"><input value={f.eWd} onChange={set("eWd")} type="number" placeholder="0.00" className={inp} /><button className={`${btn} bg-slate-800 text-slate-100 px-3`} onClick={() => ebal.data && dx({ k: "eWd", v: formatEther(ebal.data as bigint) })}>MAX</button></div>
           <button className={`${btn} bg-slate-800 text-slate-100 w-full py-2.5 mt-2.5`} disabled={!isConnected || busy || !(Number(f.eWd) > 0)} onClick={() => run("earnWithdraw", [(() => { try { return parseEther(f.eWd || "0"); } catch { return 0n; } })()])}>{busy ? "…" : "Withdraw chosen amount"}</button>
-          <div className="text-[11px] text-slate-500 text-center mt-2.5">Partial withdraw — remainder keeps earning. Idle treasury can route to USYC (concept).</div>
+          <div className="text-[11px] text-slate-500 text-center mt-2.5">Withdraw any amount; the rest keeps compounding. Treasury cash can also subscribe to USYC for T-bill yield (concept).</div>
         </div>}
 
         {tab === "bridge" && <div className={`${card} max-w-md mx-auto`}>
-          <div className="text-sm text-slate-400 mb-2.5">Move USDC from Arc to another chain via Circle CCTP (burn &amp; mint), powered by App Kit. Deposit to unified balance first.</div>
+          <div className="text-sm text-slate-400 mb-2.5">Route USDC off Arc to a testnet — CCTP burns here and mints there, no wrapped tokens. Top up your unified balance, then send.</div>
           <div className="rounded-xl p-3 mb-1 bg-gradient-to-r from-cyan-700 to-cyan-500 text-slate-950 flex justify-between items-center"><div><div className="text-[11px] opacity-80">Unified USDC balance</div><div className="text-xl font-extrabold">{ubBal !== null ? `$${ubBal}` : "—"}</div></div><button className="rounded-lg bg-slate-950/20 px-3 py-1.5 text-sm font-bold" disabled={ubBusy} onClick={loadUb}>{ubBusy ? "…" : "Refresh"}</button></div>
           <label className={lbl}>Deposit to unified balance (USDC)</label><div className="flex gap-2"><input value={f.ubDep} onChange={set("ubDep")} type="number" placeholder="0.00" className={inp} /><button className={`${btn} bg-cyan-500 text-slate-950 px-4`} disabled={!isConnected || ubBusy || !(Number(f.ubDep) > 0)} onClick={depositUb}>{ubBusy ? "…" : "Deposit"}</button></div>
           <div className="border-t border-slate-800 my-3.5" />
